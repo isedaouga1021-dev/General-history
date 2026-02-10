@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>歴史総合 選択クイズ</title>
+<style>
+body{
+  font-family:sans-serif;
+  margin:0;
+  background:#eef2f7;
+}
+.container{
+  max-width:700px;
+  margin:auto;
+  padding:20px;
+}
+.card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+h1{text-align:center;}
+.question{
+  font-size:18px;
+  margin-bottom:15px;
+}
+.choice{
+  display:block;
+  margin:8px 0;
+  padding:12px;
+  border-radius:8px;
+  border:2px solid #ddd;
+  background:#fafafa;
+  cursor:pointer;
+}
+.choice:hover{background:#e3f2fd;}
+.correct{background:#c8e6c9 !important;}
+.wrong{background:#ffcdd2 !important;}
+button{
+  margin-top:15px;
+  padding:10px 15px;
+  font-size:16px;
+  border:none;
+  border-radius:6px;
+  background:#2196F3;
+  color:white;
+  width:100%;
+}
+.score{text-align:center;margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<h1>歴史総合クイズ</h1>
+<div id="question" class="question"></div>
+<div id="choices"></div>
+<button onclick="nextQuestion()">次の問題 ▶</button>
+<div id="score" class="score"></div>
+</div>
+</div>
+
+<script>
+const quiz = [
+{q:"世界恐慌でアメリカがとった政策は？",c:["自由貿易政策","高関税政策","金本位制復帰","社会主義政策"],a:1},
+{q:"世界経済の○○化と呼ばれた分断経済体制は？",c:["グローバル化","工業化","ブロック化","自由化"],a:2},
+{q:"ニューディール政策を行った大統領は？",c:["ウィルソン","トルーマン","フランクリン＝ローズヴェルト","アイゼンハワー"],a:2},
+{q:"ニューディール政策の名称は？",c:["グリーンディール","ニューディール","フェアディール","ニューエコノミー"],a:1},
+{q:"労働者に認められた権利は？",c:["団結権","選挙権","参政権","財産権"],a:0},
+{q:"アメリカが進んだ国家の形は？",c:["軍事国家","福祉国家","社会主義国家","警察国家"],a:1},
+{q:"1935年制定、交戦国に武器提供しない法律は？",c:["平和法","中立法","安全保障法","戦争禁止法"],a:1},
+{q:"昭和恐慌時の首相は？",c:["犬養毅","浜口雄幸","東条英機","近衛文麿"],a:1},
+{q:"昭和恐慌で実施した政策は？",c:["金輸出解禁","金本位制停止","円安政策","管理通貨制導入"],a:0},
+{q:"東北地方で発生した恐慌は？",c:["金融恐慌","世界恐慌","農業恐慌","工業恐慌"],a:2},
+{q:"金本位制から移行した制度は？",c:["変動相場制","管理通貨制度","固定相場制","ブロック経済制"],a:1},
+{q:"国家総動員法が制定された年は？",c:["1935年","1936年","1937年","1938年"],a:3},
+{q:"戦時中の学生の動員は？",c:["徴兵制","学徒出陣","青年団動員","国民徴用令"],a:1},
+{q:"空襲から避難するための子どもの移動は？",c:["学童移動","学童疎開","集団疎開","児童避難"],a:1},
+{q:"占領期に日本を統治した機関は？",c:["国際連盟","連合国総司令部(GHQ)","国連軍","内閣府"],a:1},
+{q:"日本の占領の形式は？",c:["直接統治","軍政","間接統治","植民地統治"],a:2},
+{q:"占領軍最高司令官は？",c:["マッカーサー","アイゼンハワー","トルーマン","ルーズベルト"],a:0},
+{q:"女性に選挙権が与えられた年齢は？",c:["18歳以上","満20歳以上","満21歳以上","25歳以上"],a:1},
+{q:"戦犯を裁いた裁判は？",c:["ニュルンベルク裁判","東京裁判","国際司法裁判","極東裁判"],a:1},
+{q:"戦犯にされなかった天皇は？",c:["明治天皇","昭和天皇","大正天皇","平成天皇"],a:1},
+{q:"新しい憲法の草案は？",c:["民間草案","帝国憲法案","マッカーサー草案","国会草案"],a:2},
+{q:"1946年公布の憲法は？",c:["大日本帝国憲法","日本国憲法","明治憲法","新憲法草案"],a:1},
+{q:"天皇の地位は？",c:["元首","象徴","統治者","国家代表"],a:1},
+{q:"国会は何と定められた？",c:["国権の最高機関","立法機関","行政機関","最高議会"],a:0},
+{q:"国民が持つ権利は？",c:["基本的自由","基本的人権","自由権","社会権"],a:1},
+{q:"冷戦時のアメリカ大統領は？",c:["ルーズベルト","トルーマン","ニクソン","ケネディ"],a:1},
+{q:"鉄のカーテン演説をした人物は？",c:["チャーチル","スターリン","ドゴール","ヒトラー"],a:0},
+{q:"ソ連封じ込め政策は？",c:["宥和政策","封じ込め政策","拡張政策","孤立政策"],a:1},
+{q:"ギリシャ・トルコ支援政策は？",c:["マーシャル＝プラン","トルーマンドクトリン","ニューディール","NATO条約"],a:1},
+{q:"ヨーロッパ復興援助は？",c:["ケネディプラン","マーシャル＝プラン","復興金融公庫","NATO支援"],a:1},
+{q:"冷戦状態を何という？",c:["世界大戦","東西対立","冷戦","軍拡競争"],a:2},
+{q:"西ドイツの正式名称は？",c:["ドイツ帝国","ドイツ連邦共和国","西ドイツ共和国","ドイツ民主共和国"],a:1},
+{q:"東ドイツの正式名称は？",c:["ドイツ社会主義共和国","ドイツ民主共和国","ドイツ人民共和国","東ドイツ連邦"],a:1},
+{q:"中国を建国した指導者は？",c:["蒋介石","毛沢東","周恩来","鄧小平"],a:1},
+{q:"朝鮮戦争の別名は？",c:["韓国戦争","南北戦争","朝鮮動乱","東亜戦争"],a:1},
+{q:"1ドルは何円に固定された？",c:["100円","360円","300円","250円"],a:1},
+{q:"共産主義者の追放は？",c:["レッドパージ","思想統制","公職追放","治安維持"],a:0},
+{q:"警察予備隊の後の名称は？",c:["自衛軍","保安隊","国家警備隊","陸上警備隊"],a:1},
+{q:"現在の軍隊の名称は？",c:["防衛軍","国防軍","自衛隊","治安隊"],a:2},
+{q:"国際連合本部がある都市は？",c:["ジュネーブ","ロンドン","ニューヨーク","パリ"],a:2},
+{q:"IMFやIBRDが決まった会議は？",c:["ヤルタ会談","ブレトンウッズ会議","ポツダム会談","サンフランシスコ会議"],a:1},
+{q:"戦後の国際通貨体制は？",c:["金本位制","金ドル本位制","固定相場制","変動相場制"],a:1},
+{q:"自由貿易を進めた協定は？",c:["FTA","WTO","GATT","OECD"],a:2}
+];
+
+let current=0,score=0,answered=false;
+
+function loadQ(){
+  const q=quiz[current];
+  document.getElementById("question").textContent=(current+1)+". "+q.q;
+  const choicesDiv=document.getElementById("choices");
+  choicesDiv.innerHTML="";
+  q.c.forEach((choice,i)=>{
+    const btn=document.createElement("div");
+    btn.textContent=choice;
+    btn.className="choice";
+    btn.onclick=()=>selectAnswer(btn,i);
+    choicesDiv.appendChild(btn);
+  });
+  answered=false;
+  updateScore();
+}
+
+function selectAnswer(btn,i){
+  if(answered) return;
+  answered=true;
+  const correct=quiz[current].a;
+  const buttons=document.querySelectorAll(".choice");
+  buttons[correct].classList.add("correct");
+  if(i!==correct){btn.classList.add("wrong");}
+  else{score++;}
+  updateScore();
+}
+
+function nextQuestion(){
+  if(current<quiz.length-1){current++; loadQ();}
+  else{alert("終了！正解数 "+score+" / "+quiz.length);}
+}
+
+function updateScore(){
+  document.getElementById("score").textContent="正解数: "+score+" / "+quiz.length;
+}
+
+loadQ();
+</script>
+</body>
+</html>
